@@ -9,15 +9,20 @@ the requirements of the IO type used by the App.
 - Read the official [Writing the Python App code](https://docs.moveapps.org/#/copilot-python-sdk)
   page and the [Hello World Python App](https://docs.moveapps.org/#/hello_world_py_app)
   example.
-- See the [current template `app/app.py`](https://github.com/movestore/Template_Python_App/blob/main/ap
-p/app.py)
-  and the [hook specification](https://github.com/movestore/Template_Python_App/blob/main/sdk/moveapps_
-spec.py)
+- See the [current template `app/app.py`](https://github.com/movestore/Template_Python_App/blob/main/app/app.py)
+  and the [hook specification](https://github.com/movestore/Template_Python_App/blob/main/sdk/moveapps_spec.py)
   for the real structure. Use them for the structure only; do not copy the
   template's example logic (selecting a year, the example plot, the example
   auxiliary file) into the App.
 - The file must be `./app/app.py` and the class must be named `App`. Do not
   rename either.
+- Additional `.py` files in `./app/` can be imported into `app.py` (see
+  **Scope** below).
+- `app/app.py` only runs inside a copy of the template: it imports the SDK
+  (`from sdk.moveapps_spec import hook_impl`, `from sdk.moveapps_io import
+  MoveAppsIo`) and helper modules as `from app.<module> import ...`. Do not
+  write it as a standalone script, and do not change these import paths.
+- Keep the number of libraries as low as possible, as the documentation asks.
 - Use the final library decisions from **Check the required libraries** in
   `SKILL.md`.
 - Do not install libraries inside the code (`pip install`, `conda install`,
@@ -57,8 +62,7 @@ spec.py)
    - Do not hard-code the names of the timestamp, track ID or coordinate
      columns; they are not constant in MoveApps. Read
      [Hard coding](https://docs.moveapps.org/#/best_practices_coding?id=hard-coding)
-     and [Notes on programming with the IO type `MovingPandas.TrajectoryCollection`](https://docs.movea
-pps.org/#/movingPandas_colnames).
+     and [Notes on programming with the IO type `MovingPandas.TrajectoryCollection`](https://docs.moveapps.org/#/movingPandas_colnames).
    - Get the column names from the data, as shown there:
      - timestamps are the index: `data.to_point_gdf().index.name`;
      - track ID column: `data.get_traj_id_col()`;
@@ -69,10 +73,11 @@ pps.org/#/movingPandas_colnames).
 
 3. **Programming with a `MovingPandas.TrajectoryCollection`**
    - Use MovingPandas methods where possible. Check the current
-     [TrajectoryCollection API reference](https://movingpandas.readthedocs.io/en/main/api/trajectorycol
-lection.html)
+     [TrajectoryCollection API reference](https://movingpandas.readthedocs.io/en/main/api/trajectorycollection.html)
      before changing code, and see whether code in the source could use one
      of its methods.
+   - For per-track processing, loop over `data.trajectories` or select tracks
+     with `data.filter(data.get_traj_id_col(), <id>)`; never hard-code track IDs.
    - When the App works on a GeoDataFrame (e.g. `data.to_point_gdf()`) and
      returns a TrajectoryCollection, rebuild the output so that it carries the
      timestamp, track ID and projection in the same way as the input, as in
@@ -86,6 +91,8 @@ lection.html)
      )
      ```
      The next App must be able to fetch this information in the same way.
+  - The parameter for the track-ID column is `traj_id_col` (one documentation
+     example uses `traj_id`, which is wrong).
    - Do not silently drop or rename columns, change the projection or time
      zone, reorder data, or remove observations unless required by the App's
      intended operation.
@@ -101,8 +108,11 @@ lection.html)
 5. **Time zones**
    - All tracking data arrives with timestamps in UTC. If the App converts to
      a local time zone for interpretation, convert back to UTC before passing
-     the data on. Read
-     [Time zones](https://docs.moveapps.org/#/best_practices_coding?id=time-zones).
+     the data on. Read [Time zones](https://docs.moveapps.org/#/best_practices_coding?id=time-zones).
+   - Convert setting values to the type the code needs: parse `TIMESTAMP`
+     settings (format `yyyy-mm-ddTHH:MM:SSZ`, UTC) into time-zone-aware
+     timestamps, split comma-separated multi-value settings into lists (and
+     convert to numbers where needed), and handle empty values explicitly.  
 
 6. **Scope: a single `app/app.py`**
    - This skill keeps all App code in `app/app.py`, with helper functions in
@@ -117,8 +127,7 @@ lection.html)
 
 7. **Parallel computing**
    - If the App benefits from parallel processing, read
-     [Parallel computing in Python Apps](https://docs.moveapps.org/#/parallelcomp?id=parallel-computing
--in-python-apps)
+     [Parallel computing in Python Apps](https://docs.moveapps.org/#/parallelcomp?id=parallel-computing-in-python-apps)
      and the example App linked there.
 
 8. **App input**
@@ -134,17 +143,17 @@ lection.html)
         `map_config()` helper as in the documentation example, its fallback
         values must be the same as the `appspec.json` defaults.
       - `data` cannot be a setting `id`.
+      - Do not log the whole `config` (the template's `Welcome to the {config}`
+     line). For `SECRET` settings, read the value with `config["<id>"]` like
+     any other setting, but never log it, write it to an artefact or put it
+     in an error message; follow `references/Dealing_with_secret_credentials.md`.
    3. **Auxiliary input files:** if the App needs auxiliary files, read
-      [Auxiliary files](https://docs.moveapps.org/#/auxiliary?id=auxiliary-files-for-analysis-with-trac
-ks-in-an-app)
+      [Auxiliary files](https://docs.moveapps.org/#/auxiliary?id=auxiliary-files-for-analysis-with-tracks-in-an-app)
       and its Python examples. There are three types:
-      - fixed auxiliary files ([guide](https://docs.moveapps.org/#/auxiliary?id=_1-fixed-auxiliary-file
-s));
-      - local upload auxiliary files ([guide](https://docs.moveapps.org/#/auxiliary?id=_2-local-upload-
-auxiliary-files));
+      - fixed auxiliary files ([guide](https://docs.moveapps.org/#/auxiliary?id=_1-fixed-auxiliary-files));
+      - local upload auxiliary files ([guide](https://docs.moveapps.org/#/auxiliary?id=_2-local-upload-auxiliary-files));
       - local upload auxiliary files with fixed fallback files
-        ([guide](https://docs.moveapps.org/#/auxiliary?id=_3-local-upload-auxiliary-files-with-fixed-fa
-llback-files)).
+        ([guide](https://docs.moveapps.org/#/auxiliary?id=_3-local-upload-auxiliary-files-with-fixed-fallback-files)).
       - Get the path with `MoveAppsIo.get_auxiliary_file_path("<setting id>")`.
         It returns `None` when no file is available (nothing uploaded and no
         fallback, or more than one file in the folder). Handle `None`
@@ -167,12 +176,14 @@ llback-files)).
 
 10. **OpenStreetMap access (Overpass API)**
     - If the source code queries OpenStreetMap/Overpass, read
-      [Internal Open Street Map mirror](https://docs.moveapps.org/#/OSMmirror?id=internal-open-street-m
-ap-mirror).
+      [Internal Open Street Map mirror](https://docs.moveapps.org/#/OSMmirror?id=internal-open-street-map-mirror).
 
 11. **App output**
     - Return the result at the end of `execute()`. Read
       [App Output](https://docs.moveapps.org/#/copilot-python-sdk?id=app-output).
+    - If the App only creates artefacts (e.g. plots, tables) and does not
+      change the data, return the input `data` unchanged, so the next App in
+      the Workflow receives it.
     - **Artefacts:** get a valid path with
       `self.moveapps_io.create_artifacts_file("<file name>")` and save the file
       there with the usual library call (e.g. `fig.savefig(path)`,
