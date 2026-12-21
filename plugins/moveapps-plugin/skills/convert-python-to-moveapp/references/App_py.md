@@ -91,7 +91,7 @@ the requirements of the IO type used by the App.
      )
      ```
      The next App must be able to fetch this information in the same way.
-  - The parameter for the track-ID column is `traj_id_col` (one documentation
+   - The parameter for the track-ID column is `traj_id_col` (one documentation
      example uses `traj_id`, which is wrong).
    - Do not silently drop or rename columns, change the projection or time
      zone, reorder data, or remove observations unless required by the App's
@@ -109,10 +109,6 @@ the requirements of the IO type used by the App.
    - All tracking data arrives with timestamps in UTC. If the App converts to
      a local time zone for interpretation, convert back to UTC before passing
      the data on. Read [Time zones](https://docs.moveapps.org/#/best_practices_coding?id=time-zones).
-   - Convert setting values to the type the code needs: parse `TIMESTAMP`
-     settings (format `yyyy-mm-ddTHH:MM:SSZ`, UTC) into time-zone-aware
-     timestamps, split comma-separated multi-value settings into lists (and
-     convert to numbers where needed), and handle empty values explicitly.  
 
 6. **Scope: a single `app/app.py`**
    - This skill keeps all App code in `app/app.py`, with helper functions in
@@ -143,6 +139,10 @@ the requirements of the IO type used by the App.
         `map_config()` helper as in the documentation example, its fallback
         values must be the same as the `appspec.json` defaults.
       - `data` cannot be a setting `id`.
+      - Convert setting values to the type the code needs: parse `TIMESTAMP`
+     settings (format `yyyy-mm-ddTHH:MM:SSZ`, UTC) into time-zone-aware
+     timestamps, split comma-separated multi-value settings into lists (and
+     convert to numbers where needed), and handle empty values explicitly.  
       - Do not log the whole `config` (the template's `Welcome to the {config}`
      line). For `SECRET` settings, read the value with `config["<id>"]` like
      any other setting, but never log it, write it to an artefact or put it
