@@ -139,7 +139,7 @@ the requirements of the IO type used by the App.
         `map_config()` helper as in the documentation example, its fallback
         values must be the same as the `appspec.json` defaults.
       - `data` cannot be a setting `id`.
-      - Convert setting values to the type the code needs: parse `TIMESTAMP`
+      - Convert setting values to the type the code needs: parse `INSTANT`
      settings (format `yyyy-mm-ddTHH:MM:SSZ`, UTC) into time-zone-aware
      timestamps, split comma-separated multi-value settings into lists (and
      convert to numbers where needed), and handle empty values explicitly.  
