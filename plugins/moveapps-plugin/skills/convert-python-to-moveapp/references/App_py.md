@@ -144,9 +144,9 @@ the requirements of the IO type used by the App.
      timestamps, split comma-separated multi-value settings into lists (and
      convert to numbers where needed), and handle empty values explicitly.  
       - Do not log the whole `config` (the template's `Welcome to the {config}`
-     line). For `SECRET` settings, read the value with `config["<id>"]` like
-     any other setting, but never log it, write it to an artefact or put it
-     in an error message; follow `references/Dealing_with_secret_credentials.md`.
+       line). For `SECRET` settings, read the value with `config["<id>"]` like
+       any other setting, but never log it, write it to an artefact or put it
+       in an error message; follow `references/Dealing_with_secret_credentials.md`.
    3. **Auxiliary input files:** if the App needs auxiliary files, read
       [Auxiliary files](https://docs.moveapps.org/#/auxiliary?id=auxiliary-files-for-analysis-with-tracks-in-an-app)
       and its Python examples. There are three types:
